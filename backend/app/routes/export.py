@@ -1,10 +1,11 @@
 # Export routes for different formats
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from fastapi.responses import StreamingResponse
 from pathlib import Path
 from ..config import TEXT_DIR
 from ..database import SessionLocal
-from ..models import Transcript
+from ..models import Transcript, User
+from ..auth import get_current_user
 import io
 import re
 import logging
@@ -101,11 +102,17 @@ def time_to_seconds(time_str: str) -> float:
 
 
 @router.get("/txt/{file_id}")
-async def export_txt(file_id: str):
+async def export_txt(
+    file_id: str,
+    current_user: User = Depends(get_current_user)
+):
     """Export transcript as TXT file"""
     db = SessionLocal()
     try:
-        transcript = db.query(Transcript).filter(Transcript.file_id == file_id).first()
+        transcript = db.query(Transcript).filter(
+            Transcript.file_id == file_id,
+            Transcript.user_id == current_user.id
+        ).first()
         if not transcript:
             raise HTTPException(status_code=404, detail="Транскрипция не найдена")
         
@@ -131,11 +138,17 @@ async def export_txt(file_id: str):
 
 
 @router.get("/srt/{file_id}")
-async def export_srt(file_id: str):
+async def export_srt(
+    file_id: str,
+    current_user: User = Depends(get_current_user)
+):
     """Export transcript as SRT subtitle file"""
     db = SessionLocal()
     try:
-        transcript = db.query(Transcript).filter(Transcript.file_id == file_id).first()
+        transcript = db.query(Transcript).filter(
+            Transcript.file_id == file_id,
+            Transcript.user_id == current_user.id
+        ).first()
         if not transcript:
             raise HTTPException(status_code=404, detail="Транскрипция не найдена")
         
@@ -173,7 +186,10 @@ async def export_srt(file_id: str):
 
 
 @router.get("/docx/{file_id}")
-async def export_docx(file_id: str):
+async def export_docx(
+    file_id: str,
+    current_user: User = Depends(get_current_user)
+):
     """Export transcript as DOCX file"""
     try:
         from docx import Document
@@ -184,7 +200,10 @@ async def export_docx(file_id: str):
     
     db = SessionLocal()
     try:
-        transcript = db.query(Transcript).filter(Transcript.file_id == file_id).first()
+        transcript = db.query(Transcript).filter(
+            Transcript.file_id == file_id,
+            Transcript.user_id == current_user.id
+        ).first()
         if not transcript:
             raise HTTPException(status_code=404, detail="Транскрипция не найдена")
         
@@ -262,7 +281,10 @@ async def export_docx(file_id: str):
 
 
 @router.get("/xlsx/{file_id}")
-async def export_xlsx(file_id: str):
+async def export_xlsx(
+    file_id: str,
+    current_user: User = Depends(get_current_user)
+):
     """Export transcript as XLSX file"""
     try:
         from openpyxl import Workbook
@@ -272,7 +294,10 @@ async def export_xlsx(file_id: str):
     
     db = SessionLocal()
     try:
-        transcript = db.query(Transcript).filter(Transcript.file_id == file_id).first()
+        transcript = db.query(Transcript).filter(
+            Transcript.file_id == file_id,
+            Transcript.user_id == current_user.id
+        ).first()
         if not transcript:
             raise HTTPException(status_code=404, detail="Транскрипция не найдена")
         

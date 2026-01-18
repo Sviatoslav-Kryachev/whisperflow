@@ -2,10 +2,49 @@
 // Использует текущий домен (работает и локально, и на Railway)
 const API_BASE = window.location.origin;
 
+// Получить токен из localStorage
+function getAuthToken() {
+    return localStorage.getItem("token");
+}
+
+// Создать заголовки с авторизацией
+function getAuthHeaders(additionalHeaders = {}) {
+    const token = getAuthToken();
+    const headers = {
+        ...additionalHeaders
+    };
+    
+    if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+    }
+    
+    return headers;
+}
+
 // Обёртка для обработки ошибок fetch
 async function safeFetch(url, options = {}) {
     try {
+        // Добавляем токен в заголовки, если он есть
+        const token = getAuthToken();
+        if (token && !options.headers) {
+            options.headers = {};
+        }
+        if (token && options.headers) {
+            if (!options.headers["Authorization"]) {
+                options.headers["Authorization"] = `Bearer ${token}`;
+            }
+        }
+        
         const response = await fetch(url, options);
+        
+        // Если 401, удаляем токен и перенаправляем на логин
+        if (response.status === 401) {
+            localStorage.removeItem("token");
+            if (window.location.pathname !== "/login.html" && window.location.pathname !== "/") {
+                window.location.href = "/login.html";
+            }
+            throw new Error("Требуется авторизация. Пожалуйста, войдите снова.");
+        }
         
         if (!response.ok) {
             let errorData;
@@ -44,8 +83,15 @@ async function apiUploadAudio(file, model, language = 'auto', speakerRecognition
     formData.append("language", language);
     formData.append("speaker_recognition", speakerRecognition ? "true" : "false");
 
+    const token = getAuthToken();
+    const headers = {};
+    if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+    }
+
     const response = await safeFetch(`${API_BASE}/upload`, {
         method: "POST",
+        headers: headers,
         body: formData
     });
 
@@ -60,7 +106,7 @@ async function apiGetTranscript(fileId) {
 async function apiUpdateTranscript(fileId, transcript) {
     const response = await safeFetch(`${API_BASE}/transcript/${fileId}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ transcript })
     });
     if (!response.ok) {
@@ -81,7 +127,8 @@ async function apiGetStatus(fileId) {
 
 async function apiRetryTranscript(fileId) {
     const response = await safeFetch(`${API_BASE}/retry/${fileId}`, {
-        method: "POST"
+        method: "POST",
+        headers: getAuthHeaders()
     });
     return await response.json();
 }
@@ -89,9 +136,7 @@ async function apiRetryTranscript(fileId) {
 async function apiRenameTranscript(fileId, newName) {
     const response = await safeFetch(`${API_BASE}/transcripts/rename/${fileId}`, {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
+        headers: getAuthHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ new_name: newName })
     });
     return await response.json();
@@ -99,7 +144,8 @@ async function apiRenameTranscript(fileId, newName) {
 
 async function apiDeleteTranscript(fileId) {
     const response = await safeFetch(`${API_BASE}/transcripts/delete/${fileId}`, {
-        method: "DELETE"
+        method: "DELETE",
+        headers: getAuthHeaders()
     });
     return await response.json();
 }
@@ -114,7 +160,7 @@ async function apiListFolders() {
 async function apiCreateFolder(name) {
     const response = await safeFetch(`${API_BASE}/folders/create`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ name })
     });
     return await response.json();
@@ -123,7 +169,7 @@ async function apiCreateFolder(name) {
 async function apiRenameFolder(folderId, name) {
     const response = await safeFetch(`${API_BASE}/folders/rename/${folderId}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ name })
     });
     return await response.json();
@@ -131,7 +177,8 @@ async function apiRenameFolder(folderId, name) {
 
 async function apiDeleteFolder(folderId) {
     const response = await safeFetch(`${API_BASE}/folders/delete/${folderId}`, {
-        method: "DELETE"
+        method: "DELETE",
+        headers: getAuthHeaders()
     });
     return await response.json();
 }
@@ -139,7 +186,7 @@ async function apiDeleteFolder(folderId) {
 async function apiMoveToFolder(fileId, folderId) {
     const response = await safeFetch(`${API_BASE}/transcripts/move/${fileId}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ folder_id: folderId })
     });
     return await response.json();
@@ -210,7 +257,7 @@ async function apiExportTranscript(fileId, format) {
 async function apiGenerateSummary(fileId, maxLength = 150, minLength = 30) {
     const response = await safeFetch(`${API_BASE}/ai/summary/${fileId}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ max_length: maxLength, min_length: minLength })
     });
     return await response.json();
@@ -219,7 +266,7 @@ async function apiGenerateSummary(fileId, maxLength = 150, minLength = 30) {
 async function apiExtractKeywords(fileId, numKeywords = 10) {
     const response = await safeFetch(`${API_BASE}/ai/keywords/${fileId}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ num_keywords: numKeywords })
     });
     return await response.json();
@@ -227,7 +274,8 @@ async function apiExtractKeywords(fileId, numKeywords = 10) {
 
 async function apiAnalyzeSentiment(fileId) {
     const response = await safeFetch(`${API_BASE}/ai/sentiment/${fileId}`, {
-        method: "POST"
+        method: "POST",
+        headers: getAuthHeaders()
     });
     return await response.json();
 }
@@ -236,7 +284,7 @@ async function apiClassifyTranscript(fileId, categories = null) {
     const body = categories ? { categories } : {};
     const response = await safeFetch(`${API_BASE}/ai/classify/${fileId}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify(body)
     });
     return await response.json();
@@ -249,7 +297,7 @@ async function apiTranslateTranscript(fileId, targetLanguage, sourceLanguage = n
     }
     const response = await safeFetch(`${API_BASE}/ai/translate/${fileId}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify(body)
     });
     return await response.json();
@@ -257,7 +305,8 @@ async function apiTranslateTranscript(fileId, targetLanguage, sourceLanguage = n
 
 async function apiAnalyzeAll(fileId) {
     const response = await safeFetch(`${API_BASE}/ai/analyze-all/${fileId}`, {
-        method: "POST"
+        method: "POST",
+        headers: getAuthHeaders()
     });
     return await response.json();
 }

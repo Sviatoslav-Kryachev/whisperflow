@@ -1,7 +1,8 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel
 from ..database import SessionLocal
-from ..models import Folder, Transcript
+from ..models import Folder, Transcript, User
+from ..auth import get_current_user
 from datetime import datetime
 
 router = APIRouter(prefix="/folders", tags=["folders"])
@@ -13,18 +14,21 @@ class FolderRename(BaseModel):
     name: str
 
 @router.get("/list")
-async def list_folders():
-    """Получить список всех папок"""
+async def list_folders(current_user: User = Depends(get_current_user)):
+    """Получить список всех папок текущего пользователя"""
     db = SessionLocal()
     try:
-        folders = db.query(Folder).order_by(Folder.name).all()
+        folders = db.query(Folder).filter(Folder.user_id == current_user.id).order_by(Folder.name).all()
         return {
             "folders": [
                 {
                     "id": f.id,
                     "name": f.name,
                     "created_at": f.created_at.isoformat() if f.created_at else None,
-                    "count": db.query(Transcript).filter(Transcript.folder_id == f.id).count()
+                    "count": db.query(Transcript).filter(
+                        Transcript.folder_id == f.id,
+                        Transcript.user_id == current_user.id
+                    ).count()
                 }
                 for f in folders
             ]
@@ -33,7 +37,10 @@ async def list_folders():
         db.close()
 
 @router.post("/create")
-async def create_folder(request: FolderCreate):
+async def create_folder(
+    request: FolderCreate,
+    current_user: User = Depends(get_current_user)
+):
     """Создать новую папку"""
     db = SessionLocal()
     try:
@@ -41,12 +48,15 @@ async def create_folder(request: FolderCreate):
         if not name:
             raise HTTPException(status_code=400, detail="Название папки не может быть пустым")
         
-        # Проверяем, нет ли уже такой папки
-        existing = db.query(Folder).filter(Folder.name == name).first()
+        # Проверяем, нет ли уже такой папки у текущего пользователя
+        existing = db.query(Folder).filter(
+            Folder.name == name,
+            Folder.user_id == current_user.id
+        ).first()
         if existing:
             raise HTTPException(status_code=400, detail="Папка с таким названием уже существует")
         
-        folder = Folder(name=name, created_at=datetime.utcnow())
+        folder = Folder(name=name, user_id=current_user.id, created_at=datetime.utcnow())
         db.add(folder)
         db.commit()
         db.refresh(folder)
@@ -65,11 +75,18 @@ async def create_folder(request: FolderCreate):
         db.close()
 
 @router.post("/rename/{folder_id}")
-async def rename_folder(folder_id: int, request: FolderRename):
+async def rename_folder(
+    folder_id: int, 
+    request: FolderRename,
+    current_user: User = Depends(get_current_user)
+):
     """Переименовать папку"""
     db = SessionLocal()
     try:
-        folder = db.query(Folder).filter(Folder.id == folder_id).first()
+        folder = db.query(Folder).filter(
+            Folder.id == folder_id,
+            Folder.user_id == current_user.id
+        ).first()
         if not folder:
             raise HTTPException(status_code=404, detail="Папка не найдена")
         
@@ -77,8 +94,12 @@ async def rename_folder(folder_id: int, request: FolderRename):
         if not name:
             raise HTTPException(status_code=400, detail="Название не может быть пустым")
         
-        # Проверяем, нет ли уже такой папки
-        existing = db.query(Folder).filter(Folder.name == name, Folder.id != folder_id).first()
+        # Проверяем, нет ли уже такой папки у текущего пользователя
+        existing = db.query(Folder).filter(
+            Folder.name == name, 
+            Folder.id != folder_id,
+            Folder.user_id == current_user.id
+        ).first()
         if existing:
             raise HTTPException(status_code=400, detail="Папка с таким названием уже существует")
         
@@ -95,16 +116,25 @@ async def rename_folder(folder_id: int, request: FolderRename):
         db.close()
 
 @router.delete("/delete/{folder_id}")
-async def delete_folder(folder_id: int):
+async def delete_folder(
+    folder_id: int,
+    current_user: User = Depends(get_current_user)
+):
     """Удалить папку (файлы остаются без папки)"""
     db = SessionLocal()
     try:
-        folder = db.query(Folder).filter(Folder.id == folder_id).first()
+        folder = db.query(Folder).filter(
+            Folder.id == folder_id,
+            Folder.user_id == current_user.id
+        ).first()
         if not folder:
             raise HTTPException(status_code=404, detail="Папка не найдена")
         
-        # Убираем папку у всех транскрипций
-        db.query(Transcript).filter(Transcript.folder_id == folder_id).update({"folder_id": None})
+        # Убираем папку у всех транскрипций текущего пользователя
+        db.query(Transcript).filter(
+            Transcript.folder_id == folder_id,
+            Transcript.user_id == current_user.id
+        ).update({"folder_id": None})
         
         db.delete(folder)
         db.commit()

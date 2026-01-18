@@ -1,8 +1,9 @@
-from fastapi import APIRouter, UploadFile, Form, HTTPException, BackgroundTasks, Query
+from fastapi import APIRouter, UploadFile, Form, HTTPException, BackgroundTasks, Query, Depends
 from fastapi.responses import FileResponse
 from ..config import AUDIO_DIR, TEXT_DIR
-from ..models import Transcript
+from ..models import Transcript, User
 from ..database import SessionLocal
+from ..auth import get_current_user
 from ..whisper_service import transcribe, transcribe_with_progress
 from pathlib import Path
 from datetime import datetime
@@ -125,12 +126,15 @@ def similarity(a: str, b: str) -> float:
 
 
 @router.get("/upload/check-duplicate")
-async def check_duplicate(filename: str = Query(..., description="Имя файла для проверки")):
+async def check_duplicate(
+    filename: str = Query(..., description="Имя файла для проверки"),
+    current_user: User = Depends(get_current_user)
+):
     """Проверяет наличие файлов с похожим именем"""
     db = SessionLocal()
     try:
-        # Получаем все транскрипции
-        all_transcripts = db.query(Transcript).all()
+        # Получаем только транскрипции текущего пользователя
+        all_transcripts = db.query(Transcript).filter(Transcript.user_id == current_user.id).all()
         
         # Ищем похожие имена (порог схожести 0.7 = 70%)
         similar_files = []
@@ -160,7 +164,14 @@ async def check_duplicate(filename: str = Query(..., description="Имя фай�
 
 
 @router.post("/upload")
-async def upload(file: UploadFile, model: str = Form("base"), language: str = Form("auto"), speaker_recognition: str = Form("false"), background_tasks: BackgroundTasks = None):
+async def upload(
+    file: UploadFile, 
+    model: str = Form("base"), 
+    language: str = Form("auto"), 
+    speaker_recognition: str = Form("false"), 
+    background_tasks: BackgroundTasks = None,
+    current_user: User = Depends(get_current_user)
+):
     # Ограничение моделей для Railway
     # С планом Hobby (8 GB RAM) можно использовать tiny, base и small
     # Medium и Large всё ещё слишком тяжёлые
@@ -185,7 +196,7 @@ async def upload(file: UploadFile, model: str = Form("base"), language: str = Fo
         if duration_seconds:
             logger.info(f"Audio duration for {file.filename}: {duration_seconds:.2f} seconds")
 
-        # Создаём запись в БД
+        # Создаём запись в БД с user_id
         transcript = Transcript(
             file_id=uid,
             filename=file.filename,
@@ -195,6 +206,7 @@ async def upload(file: UploadFile, model: str = Form("base"), language: str = Fo
             progress=10.0,
             status_message="Загрузка файла...",
             duration_seconds=duration_seconds,
+            user_id=current_user.id,  # ВАЖНО: Сохраняем user_id
             created_at=datetime.utcnow()
         )
         db.add(transcript)
@@ -237,10 +249,16 @@ async def upload(file: UploadFile, model: str = Form("base"), language: str = Fo
         db.close()
 
 @router.get("/transcript/{file_id}")
-async def get_transcript(file_id: str):
+async def get_transcript(
+    file_id: str,
+    current_user: User = Depends(get_current_user)
+):
     db = SessionLocal()
     try:
-        transcript = db.query(Transcript).filter(Transcript.file_id == file_id).first()
+        transcript = db.query(Transcript).filter(
+            Transcript.file_id == file_id,
+            Transcript.user_id == current_user.id
+        ).first()
         if not transcript:
             raise HTTPException(status_code=404, detail="Транскрипция не найдена")
         
@@ -275,11 +293,18 @@ class UpdateTranscriptRequest(BaseModel):
     transcript: str
 
 @router.put("/transcript/{file_id}")
-async def update_transcript(file_id: str, request: UpdateTranscriptRequest):
+async def update_transcript(
+    file_id: str, 
+    request: UpdateTranscriptRequest,
+    current_user: User = Depends(get_current_user)
+):
     """Обновить текст транскрипции"""
     db = SessionLocal()
     try:
-        transcript = db.query(Transcript).filter(Transcript.file_id == file_id).first()
+        transcript = db.query(Transcript).filter(
+            Transcript.file_id == file_id,
+            Transcript.user_id == current_user.id
+        ).first()
         if not transcript:
             raise HTTPException(status_code=404, detail="Транскрипция не найдена")
         
@@ -307,11 +332,17 @@ async def update_transcript(file_id: str, request: UpdateTranscriptRequest):
         db.close()
 
 @router.get("/status/{file_id}")
-async def get_status(file_id: str):
+async def get_status(
+    file_id: str,
+    current_user: User = Depends(get_current_user)
+):
     """Получить статус обработки файла"""
     db = SessionLocal()
     try:
-        transcript = db.query(Transcript).filter(Transcript.file_id == file_id).first()
+        transcript = db.query(Transcript).filter(
+            Transcript.file_id == file_id,
+            Transcript.user_id == current_user.id
+        ).first()
         if not transcript:
             raise HTTPException(status_code=404, detail="Файл не найден")
         
@@ -330,11 +361,17 @@ async def get_status(file_id: str):
         db.close()
 
 @router.get("/audio/{file_id}")
-async def get_audio_file(file_id: str):
+async def get_audio_file(
+    file_id: str,
+    current_user: User = Depends(get_current_user)
+):
     """Получить аудиофайл для воспроизведения"""
     db = SessionLocal()
     try:
-        transcript = db.query(Transcript).filter(Transcript.file_id == file_id).first()
+        transcript = db.query(Transcript).filter(
+            Transcript.file_id == file_id,
+            Transcript.user_id == current_user.id
+        ).first()
         if not transcript:
             raise HTTPException(status_code=404, detail="Транскрипция не найдена")
         
@@ -384,11 +421,18 @@ async def get_audio_file(file_id: str):
 
 
 @router.post("/retry/{file_id}")
-async def retry_transcript(file_id: str, background_tasks: BackgroundTasks = None):
+async def retry_transcript(
+    file_id: str, 
+    background_tasks: BackgroundTasks = None,
+    current_user: User = Depends(get_current_user)
+):
     """Повторить обработку неудачной транскрипции"""
     db = SessionLocal()
     try:
-        transcript = db.query(Transcript).filter(Transcript.file_id == file_id).first()
+        transcript = db.query(Transcript).filter(
+            Transcript.file_id == file_id,
+            Transcript.user_id == current_user.id
+        ).first()
         if not transcript:
             raise HTTPException(status_code=404, detail="Транскрипция не найдена")
         

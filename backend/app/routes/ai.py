@@ -2,11 +2,12 @@
 AI Routes - API endpoints для AI-фич
 Резюме, ключевые слова, sentiment analysis, классификация, перевод
 """
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel
 from typing import Optional, List, Dict
 from ..database import SessionLocal
-from ..models import Transcript, TranscriptAI
+from ..models import Transcript, TranscriptAI, User
+from ..auth import get_current_user
 from ..ai_service import (
     get_transcript_text,
     generate_summary,
@@ -51,7 +52,8 @@ class TranslateSegmentRequest(BaseModel):
 @router.post("/summary/{file_id}")
 async def generate_transcript_summary(
     file_id: str,
-    request: Optional[SummaryRequest] = None
+    request: Optional[SummaryRequest] = None,
+    current_user: User = Depends(get_current_user)
 ):
     """
     Генерирует резюме транскрипции
@@ -62,7 +64,10 @@ async def generate_transcript_summary(
     """
     db = SessionLocal()
     try:
-        transcript = db.query(Transcript).filter(Transcript.file_id == file_id).first()
+        transcript = db.query(Transcript).filter(
+            Transcript.file_id == file_id,
+            Transcript.user_id == current_user.id
+        ).first()
         if not transcript:
             raise HTTPException(status_code=404, detail="Транскрипция не найдена")
         
@@ -129,7 +134,8 @@ async def generate_transcript_summary(
 @router.post("/keywords/{file_id}")
 async def extract_transcript_keywords(
     file_id: str,
-    request: Optional[KeywordsRequest] = None
+    request: Optional[KeywordsRequest] = None,
+    current_user: User = Depends(get_current_user)
 ):
     """
     Извлекает ключевые слова из транскрипции
@@ -140,7 +146,10 @@ async def extract_transcript_keywords(
     """
     db = SessionLocal()
     try:
-        transcript = db.query(Transcript).filter(Transcript.file_id == file_id).first()
+        transcript = db.query(Transcript).filter(
+            Transcript.file_id == file_id,
+            Transcript.user_id == current_user.id
+        ).first()
         if not transcript:
             raise HTTPException(status_code=404, detail="Транскрипция не найдена")
         
@@ -193,7 +202,10 @@ async def extract_transcript_keywords(
 
 
 @router.post("/sentiment/{file_id}")
-async def analyze_transcript_sentiment(file_id: str):
+async def analyze_transcript_sentiment(
+    file_id: str,
+    current_user: User = Depends(get_current_user)
+):
     """
     Анализирует тональность транскрипции
     
@@ -202,7 +214,10 @@ async def analyze_transcript_sentiment(file_id: str):
     """
     db = SessionLocal()
     try:
-        transcript = db.query(Transcript).filter(Transcript.file_id == file_id).first()
+        transcript = db.query(Transcript).filter(
+            Transcript.file_id == file_id,
+            Transcript.user_id == current_user.id
+        ).first()
         if not transcript:
             raise HTTPException(status_code=404, detail="Транскрипция не найдена")
         
@@ -253,7 +268,8 @@ async def analyze_transcript_sentiment(file_id: str):
 @router.post("/classify/{file_id}")
 async def classify_transcript(
     file_id: str,
-    request: Optional[ClassifyRequest] = None
+    request: Optional[ClassifyRequest] = None,
+    current_user: User = Depends(get_current_user)
 ):
     """
     Классифицирует транскрипцию по категориям
@@ -264,7 +280,10 @@ async def classify_transcript(
     """
     db = SessionLocal()
     try:
-        transcript = db.query(Transcript).filter(Transcript.file_id == file_id).first()
+        transcript = db.query(Transcript).filter(
+            Transcript.file_id == file_id,
+            Transcript.user_id == current_user.id
+        ).first()
         if not transcript:
             raise HTTPException(status_code=404, detail="Транскрипция не найдена")
         
@@ -321,7 +340,8 @@ async def classify_transcript(
 @router.post("/translate/{file_id}")
 async def translate_transcript(
     file_id: str,
-    request: TranslateRequest
+    request: TranslateRequest,
+    current_user: User = Depends(get_current_user)
 ):
     """
     Переводит транскрипцию на другой язык
@@ -332,7 +352,10 @@ async def translate_transcript(
     """
     db = SessionLocal()
     try:
-        transcript = db.query(Transcript).filter(Transcript.file_id == file_id).first()
+        transcript = db.query(Transcript).filter(
+            Transcript.file_id == file_id,
+            Transcript.user_id == current_user.id
+        ).first()
         if not transcript:
             raise HTTPException(status_code=404, detail="Транскрипция не найдена")
         
@@ -400,7 +423,10 @@ async def translate_transcript(
 
 
 @router.get("/data/{file_id}")
-async def get_ai_data(file_id: str):
+async def get_ai_data(
+    file_id: str,
+    current_user: User = Depends(get_current_user)
+):
     """
     Получить все AI-данные для транскрипции
     
@@ -409,7 +435,10 @@ async def get_ai_data(file_id: str):
     """
     db = SessionLocal()
     try:
-        transcript = db.query(Transcript).filter(Transcript.file_id == file_id).first()
+        transcript = db.query(Transcript).filter(
+            Transcript.file_id == file_id,
+            Transcript.user_id == current_user.id
+        ).first()
         if not transcript:
             raise HTTPException(status_code=404, detail="Транскрипция не найдена")
         
@@ -539,7 +568,10 @@ async def translate_segment(request: TranslateSegmentRequest):
 
 
 @router.post("/analyze-all/{file_id}")
-async def analyze_all(file_id: str):
+async def analyze_all(
+    file_id: str,
+    current_user: User = Depends(get_current_user)
+):
     """
     Выполнить все AI-анализы для транскрипции (резюме, ключевые слова, sentiment, классификация)
     
@@ -548,7 +580,10 @@ async def analyze_all(file_id: str):
     """
     db = SessionLocal()
     try:
-        transcript = db.query(Transcript).filter(Transcript.file_id == file_id).first()
+        transcript = db.query(Transcript).filter(
+            Transcript.file_id == file_id,
+            Transcript.user_id == current_user.id
+        ).first()
         if not transcript:
             raise HTTPException(status_code=404, detail="Транскрипция не найдена")
         

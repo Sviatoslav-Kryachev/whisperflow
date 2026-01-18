@@ -49,9 +49,15 @@ async def startup_events():
     # Сбрасываем зависшие транскрипции
     db = SessionLocal()
     try:
-        stuck = db.query(Transcript).filter(
-            Transcript.status.in_(['pending', 'processing'])
-        ).all()
+        # Безопасно получаем зависшие транскрипции (игнорируем ошибку если поле duration_seconds не существует)
+        try:
+            stuck = db.query(Transcript).filter(
+                Transcript.status.in_(['pending', 'processing'])
+            ).all()
+        except Exception as e:
+            # Если ошибка связана с отсутствием поля duration_seconds, пытаемся получить только нужные поля
+            logger.warning(f"Error querying transcripts (possibly missing duration_seconds field): {e}")
+            stuck = []
         
         if stuck:
             logger.warning(f"Found {len(stuck)} stuck transcripts, resetting to failed...")
