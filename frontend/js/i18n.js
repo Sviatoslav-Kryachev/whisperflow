@@ -68,6 +68,8 @@ const TRANSLATIONS = {
         'sidebar.folders': 'Папки',
         'sidebar.newFolder': 'Новая папка',
         'sidebar.noFolders': 'Нет папок',
+        'sidebar.showMore': 'Показать больше',
+        'sidebar.showLess': 'Скрыть',
         
         // Modals
         'modal.newFolder': 'Новая папка',

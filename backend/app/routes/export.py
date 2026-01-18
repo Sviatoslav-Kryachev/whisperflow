@@ -41,8 +41,8 @@ def get_content_disposition(filename: str, ext: str) -> str:
     base_name = filename.rsplit('.', 1)[0] if '.' in filename else filename
     # ASCII-safe fallback filename
     ascii_name = re.sub(r'[^\w\-]', '_', base_name)
-    # URL-encoded filename for UTF-8 support
-    encoded_name = quote(f"{base_name}.{ext}")
+    # URL-encoded filename for UTF-8 support - explicitly use UTF-8
+    encoded_name = quote(f"{base_name}.{ext}", safe='', encoding='utf-8')
     return f"attachment; filename=\"{ascii_name}.{ext}\"; filename*=UTF-8''{encoded_name}"
 
 router = APIRouter(prefix="/export", tags=["export"])

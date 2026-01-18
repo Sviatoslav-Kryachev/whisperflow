@@ -878,13 +878,19 @@ function renderFolders() {
     if (!foldersList) return;
     
     const noFoldersText = typeof t === 'function' ? t('sidebar.noFolders') : 'Нет папок';
+    const showMoreText = typeof t === 'function' ? t('sidebar.showMore') : 'Показать больше';
+    const showLessText = typeof t === 'function' ? t('sidebar.showLess') : 'Скрыть';
     
     if (allFolders.length === 0) {
         foldersList.innerHTML = `<div class="sidebar-empty">${noFoldersText}</div>`;
         return;
     }
     
-    foldersList.innerHTML = allFolders.map(folder => `
+    const FOLDERS_TO_SHOW = 7;
+    const visibleFolders = allFolders.slice(0, FOLDERS_TO_SHOW);
+    const hiddenFolders = allFolders.slice(FOLDERS_TO_SHOW);
+    
+    const renderFolderItem = (folder) => `
         <div class="sidebar-item ${currentFilter.type === 'folder' && currentFilter.value === folder.id ? 'active' : ''}" 
              data-filter="folder" 
              data-folder-id="${folder.id}"
@@ -897,7 +903,50 @@ function renderFolders() {
                 <button class="folder-action-btn" onclick="event.stopPropagation(); deleteFolder(${folder.id}, '${escapeHtml(folder.name)}')" title="Удалить">🗑️</button>
             </div>
         </div>
-    `).join('');
+    `;
+    
+    let html = visibleFolders.map(renderFolderItem).join('');
+    
+    if (hiddenFolders.length > 0) {
+        html += `
+            <button class="sidebar-toggle-btn" onclick="toggleFoldersAccordion()" id="foldersToggleBtn">
+                <span class="sidebar-icon">🔽</span>
+                <span>${showMoreText} (${hiddenFolders.length})</span>
+            </button>
+            <div class="folders-accordion" id="foldersAccordion" style="display: none;">
+                ${hiddenFolders.map(renderFolderItem).join('')}
+            </div>
+        `;
+    }
+    
+    foldersList.innerHTML = html;
+}
+
+window.toggleFoldersAccordion = function() {
+    const accordion = document.getElementById('foldersAccordion');
+    const toggleBtn = document.getElementById('foldersToggleBtn');
+    
+    if (!accordion || !toggleBtn) return;
+    
+    const showMoreText = typeof t === 'function' ? t('sidebar.showMore') : 'Показать больше';
+    const showLessText = typeof t === 'function' ? t('sidebar.showLess') : 'Скрыть';
+    
+    const isHidden = accordion.style.display === 'none';
+    
+    if (isHidden) {
+        accordion.style.display = 'block';
+        toggleBtn.innerHTML = `
+            <span class="sidebar-icon">🔼</span>
+            <span>${showLessText}</span>
+        `;
+    } else {
+        accordion.style.display = 'none';
+        const hiddenCount = accordion.querySelectorAll('.sidebar-item').length;
+        toggleBtn.innerHTML = `
+            <span class="sidebar-icon">🔽</span>
+            <span>${showMoreText} (${hiddenCount})</span>
+        `;
+    }
 }
 
 // Фильтрация
