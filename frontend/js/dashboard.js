@@ -513,6 +513,9 @@ function getStatusBadge(status, progress, statusMessage) {
 }
 
 function getActionsForStatus(transcript) {
+    // Получаем file_id (может быть id или file_id в ответе API)
+    const fileId = transcript.id || transcript.file_id;
+    
     const renameTitle = typeof t === 'function' ? t('action.rename') : 'Переименовать';
     const deleteTitle = typeof t === 'function' ? t('action.delete') : 'Удалить';
     const moveTitle = typeof t === 'function' ? t('action.move') : 'Переместить в папку';
@@ -523,16 +526,17 @@ function getActionsForStatus(transcript) {
     const retryText = typeof t === 'function' ? t('transcripts.retry') : 'Повторить';
     const processingText = typeof t === 'function' ? t('upload.processing') : 'Обработка...';
     
-    const renameBtn = `<button class="btn btn-secondary btn-small" onclick="renameTranscript('${transcript.id}', '${escapeHtml(transcript.filename || '')}')" title="${renameTitle}">✏️</button>`;
-    const deleteBtn = `<button class="btn btn-danger btn-small" onclick="deleteTranscript('${transcript.id}', '${escapeHtml(transcript.filename || '')}')" title="${deleteTitle}">🗑️</button>`;
-    const moveBtn = `<button class="btn btn-secondary btn-small" onclick="openMoveToFolderModal('${transcript.id}', '${escapeHtml(transcript.filename || '')}', ${transcript.folder_id || 'null'})" title="${moveTitle}">📂</button>`;
-    const exportBtn = `<button class="btn btn-secondary btn-small" onclick="openExportModal('${transcript.id}', '${escapeHtml(transcript.filename || '')}')" title="${exportTitle}">📤</button>`;
-    const aiBtn = `<button class="btn btn-primary btn-small" onclick="openAIModal('${transcript.id}', '${escapeHtml(transcript.filename || '')}')" title="${aiTitle}">🤖</button>`;
+    const renameBtn = `<button class="btn btn-secondary btn-small" onclick="renameTranscript('${fileId}', '${escapeHtml(transcript.filename || '')}')" title="${renameTitle}">✏️</button>`;
+    const deleteBtn = `<button class="btn btn-danger btn-small" onclick="deleteTranscript('${fileId}', '${escapeHtml(transcript.filename || '')}')" title="${deleteTitle}">🗑️</button>`;
+    // ВАЖНО: Кнопка перемещения доступна для ВСЕХ статусов, включая pending и processing
+    const moveBtn = `<button class="btn btn-secondary btn-small" onclick="openMoveToFolderModal('${fileId}', '${escapeHtml(transcript.filename || '')}', ${transcript.folder_id || 'null'})" title="${moveTitle}">📂</button>`;
+    const exportBtn = `<button class="btn btn-secondary btn-small" onclick="openExportModal('${fileId}', '${escapeHtml(transcript.filename || '')}')" title="${exportTitle}">📤</button>`;
+    const aiBtn = `<button class="btn btn-primary btn-small" onclick="openAIModal('${fileId}', '${escapeHtml(transcript.filename || '')}')" title="${aiTitle}">🤖</button>`;
     
     if (transcript.status === 'completed') {
         return `
-            <button class="btn btn-secondary" onclick="viewTranscript('${transcript.id}')">${viewText}</button>
-            <button class="btn btn-secondary" onclick="downloadTranscript('${transcript.id}')">${downloadText}</button>
+            <button class="btn btn-secondary" onclick="viewTranscript('${fileId}')">${viewText}</button>
+            <button class="btn btn-secondary" onclick="downloadTranscript('${fileId}')">${downloadText}</button>
             ${exportBtn}
             ${aiBtn}
             ${moveBtn}
@@ -541,12 +545,13 @@ function getActionsForStatus(transcript) {
         `;
     } else if (transcript.status === 'failed') {
         return `
-            <button class="btn btn-secondary" onclick="retryTranscript('${transcript.id}')">${retryText}</button>
+            <button class="btn btn-secondary" onclick="retryTranscript('${fileId}')">${retryText}</button>
             ${moveBtn}
             ${renameBtn}
             ${deleteBtn}
         `;
     } else {
+        // Для pending и processing - показываем кнопку перемещения
         return `
             <span class="processing-text">${processingText}</span>
             ${moveBtn}
