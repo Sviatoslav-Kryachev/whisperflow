@@ -14,6 +14,48 @@
     <link rel="stylesheet" href="css/transcripts-accordion.css">
     <link rel="stylesheet" href="css/folders-accordion.css">
     <link rel="stylesheet" href="css/cta.css">
+    <style>
+        /* Скрываем весь контент до проверки авторизации */
+        body:not(.auth-checked) .dashboard-layout,
+        body:not(.auth-checked) #header,
+        body:not(.auth-checked) #footer {
+            display: none;
+        }
+        /* Показываем индикатор загрузки проверки авторизации */
+        body:not(.auth-checked)::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #f9fafb;
+            z-index: 9999;
+        }
+    </style>
+    <script>
+        // Проверка авторизации ДО загрузки контента
+        (function() {
+            const token = localStorage.getItem("token");
+            if (!token) {
+                // Немедленный редирект без показа контента
+                window.location.replace("login.html");
+                return;
+            }
+            // Если токен есть, помечаем body как проверенный
+            document.addEventListener('DOMContentLoaded', function() {
+                document.body.classList.add('auth-checked');
+            });
+            // Также проверяем, если DOM уже загружен
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', function() {
+                    document.body.classList.add('auth-checked');
+                });
+            } else {
+                document.body.classList.add('auth-checked');
+            }
+        })();
+    </script>
 </head>
 <body class="dashboard-page">
     <!-- Header -->

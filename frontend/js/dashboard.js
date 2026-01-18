@@ -20,7 +20,8 @@ let allFolders = [];
 function checkAuth() {
     const token = localStorage.getItem("token");
     if (!token) {
-        window.location.href = "login.html";
+        // Используем replace вместо href, чтобы не добавлять страницу в историю
+        window.location.replace("login.html");
         return false;
     }
     return true;
