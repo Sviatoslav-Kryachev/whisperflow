@@ -1726,6 +1726,7 @@ let currentSegmentIndex = -1;
 let audioPlayer = null;
 let transcriptViewFileId = null;
 let transcriptViewAudioObjectUrl = null; // object URL for auth-loaded audio; revoke on close
+let transcriptViewAbortController = null; // отмена слушателей аудио при закрытии модалки
 let translationEnabled = false;
 let translationLanguage = 'ru';
 let segmentTranslations = {}; // Кэш переводов: {segmentIndex: {language: translatedText}}
@@ -1866,10 +1867,16 @@ window.openTranscriptViewModal = async function(fileId, transcriptData) {
         URL.revokeObjectURL(transcriptViewAudioObjectUrl);
         transcriptViewAudioObjectUrl = null;
     }
+    // Снимаем старые слушатели аудио (при повторном открытии без закрытия)
+    if (transcriptViewAbortController) {
+        transcriptViewAbortController.abort();
+    }
+    transcriptViewAbortController = new AbortController();
+    const ac = transcriptViewAbortController;
+    
     audioEl.removeAttribute('src');
     audioEl.load();
     
-    // Обработка ошибок загрузки/декодирования аудио (once: true — не копить обработчики)
     audioEl.addEventListener('error', (e) => {
         console.error('Audio load error:', e);
         const errorCode = audioEl.error;
@@ -1893,7 +1900,7 @@ window.openTranscriptViewModal = async function(fileId, transcriptData) {
         }
         
         alert(errorMsg + '\n\nПроверьте, что аудиофайл существует и доступен.');
-    }, { once: true });
+    }, { once: true, signal: ac.signal });
     
     // Загружаем аудио по API с авторизацией (fetch + object URL); <audio src="..."> не шлёт Bearer
     (async () => {
@@ -1914,24 +1921,21 @@ window.openTranscriptViewModal = async function(fileId, transcriptData) {
         }
     })();
     
-    // Инициализируем плеер
-    initAudioPlayer();
+    initAudioPlayer({ signal: ac.signal });
     
-    // Показываем модальное окно
-    modal.style.display = 'flex';
-    
-    // Загружаем метаданные аудио
+    const opts = { signal: ac.signal };
     audioEl.addEventListener('loadedmetadata', () => {
         const totalTimeEl = document.getElementById('totalTime');
         if (totalTimeEl && audioEl.duration) {
             totalTimeEl.textContent = formatTime(audioEl.duration);
         }
-    });
+    }, opts);
     
-    // Обработка успешной загрузки
     audioEl.addEventListener('canplay', () => {
         console.log('Audio can play');
-    });
+    }, opts);
+    
+    modal.style.display = 'flex';
 };
 
 window.closeTranscriptViewModal = function() {
@@ -1939,7 +1943,12 @@ window.closeTranscriptViewModal = function() {
     if (modal) {
         modal.style.display = 'none';
         
-        // Останавливаем воспроизведение
+        // Снимаем слушатели аудио (избегаем накопления при повторном открытии)
+        if (transcriptViewAbortController) {
+            transcriptViewAbortController.abort();
+            transcriptViewAbortController = null;
+        }
+        
         if (audioPlayer) {
             audioPlayer.pause();
             audioPlayer.currentTime = 0;
@@ -1947,7 +1956,6 @@ window.closeTranscriptViewModal = function() {
             audioPlayer.load();
         }
         
-        // Отзываем object URL аудио (загруженного через fetch с авторизацией)
         if (transcriptViewAudioObjectUrl) {
             URL.revokeObjectURL(transcriptViewAudioObjectUrl);
             transcriptViewAudioObjectUrl = null;
@@ -2264,26 +2272,25 @@ window.changeTranslationLanguage = async function() {
     }
 };
 
-// Инициализация аудиоплеера
-function initAudioPlayer() {
+// Инициализация аудиоплеера (opts.signal — снимаем слушатели при закрытии модалки)
+function initAudioPlayer(opts) {
     if (!audioPlayer) return;
+    const signal = opts?.signal;
+    const add = (ev, fn) => {
+        if (signal) audioPlayer.addEventListener(ev, fn, { signal });
+        else audioPlayer.addEventListener(ev, fn);
+    };
     
-    // Обновление прогресса
-    audioPlayer.addEventListener('timeupdate', updateAudioProgress);
-    
-    // Обновление кнопки play/pause
-    audioPlayer.addEventListener('play', () => {
+    add('timeupdate', updateAudioProgress);
+    add('play', () => {
         const btn = document.getElementById('playPauseBtn');
         if (btn) btn.textContent = '⏸️';
     });
-    
-    audioPlayer.addEventListener('pause', () => {
+    add('pause', () => {
         const btn = document.getElementById('playPauseBtn');
         if (btn) btn.textContent = '▶️';
     });
-    
-    // Синхронизация с сегментами
-    audioPlayer.addEventListener('timeupdate', syncTranscriptWithAudio);
+    add('timeupdate', syncTranscriptWithAudio);
 }
 
 // Обновление прогресса аудио
@@ -2354,7 +2361,9 @@ window.togglePlayPause = function() {
     if (!audioPlayer) return;
     
     if (audioPlayer.paused) {
-        audioPlayer.play();
+        audioPlayer.play().catch((err) => {
+            if (err?.name !== 'AbortError') console.error('Error playing audio:', err);
+        });
     } else {
         audioPlayer.pause();
     }
@@ -2392,7 +2401,9 @@ window.seekToSegment = function(index) {
         
         // Если аудио на паузе, запускаем
         if (audioPlayer.paused) {
-            audioPlayer.play().catch(err => console.error('Error playing audio:', err));
+            audioPlayer.play().catch((err) => {
+                if (err?.name !== 'AbortError') console.error('Error playing audio:', err);
+            });
         }
     } else {
         console.warn('seekToSegment: segment has no startSeconds', seg);
