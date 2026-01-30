@@ -327,6 +327,20 @@ window.getAudioUrl = function(fileId) {
     return `${API_BASE}/audio/${fileId}`;
 };
 
+/** Fetch audio as Blob with auth (for <audio> via object URL). Use this when loading protected /audio/ */
+async function apiFetchAudioAsBlob(fileId) {
+    const response = await safeFetch(`${API_BASE}/audio/${fileId}`);
+    const contentType = (response.headers.get('Content-Type') || '').toLowerCase();
+    if (!contentType.startsWith('audio/')) {
+        throw new Error('Сервер вернул не аудио (Content-Type: ' + (contentType || 'не указан') + '). Возможна ошибка API или прокси.');
+    }
+    const blob = await response.blob();
+    if (blob.size < 100) {
+        throw new Error('Ответ слишком мал (' + blob.size + ' байт), возможно это страница ошибки вместо аудио.');
+    }
+    return blob;
+}
+
 // === Conversation API ===
 
 async function apiStartConversation(language, level, topic = null) {

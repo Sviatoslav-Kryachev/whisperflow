@@ -1725,6 +1725,7 @@ let transcriptSegments = [];
 let currentSegmentIndex = -1;
 let audioPlayer = null;
 let transcriptViewFileId = null;
+let transcriptViewAudioObjectUrl = null; // object URL for auth-loaded audio; revoke on close
 let translationEnabled = false;
 let translationLanguage = 'ru';
 let segmentTranslations = {}; // Кэш переводов: {segmentIndex: {language: translatedText}}
@@ -1860,12 +1861,15 @@ window.openTranscriptViewModal = async function(fileId, transcriptData) {
     // Загружаем и применяем закладку, если она есть
     loadAndApplyBookmark(fileId);
     
-    // Загружаем аудио
-    const audioUrl = getAudioUrl(fileId);
-    console.log('Loading audio from:', audioUrl);
-    audioEl.src = audioUrl;
+    // Отзываем предыдущий object URL, если был (другой транскрипт или повторное открытие)
+    if (transcriptViewAudioObjectUrl) {
+        URL.revokeObjectURL(transcriptViewAudioObjectUrl);
+        transcriptViewAudioObjectUrl = null;
+    }
+    audioEl.removeAttribute('src');
+    audioEl.load();
     
-    // Обработка ошибок загрузки аудио
+    // Обработка ошибок загрузки/декодирования аудио (once: true — не копить обработчики)
     audioEl.addEventListener('error', (e) => {
         console.error('Audio load error:', e);
         const errorCode = audioEl.error;
@@ -1889,7 +1893,26 @@ window.openTranscriptViewModal = async function(fileId, transcriptData) {
         }
         
         alert(errorMsg + '\n\nПроверьте, что аудиофайл существует и доступен.');
-    });
+    }, { once: true });
+    
+    // Загружаем аудио по API с авторизацией (fetch + object URL); <audio src="..."> не шлёт Bearer
+    (async () => {
+        try {
+            const blob = await apiFetchAudioAsBlob(fileId);
+            const objectUrl = URL.createObjectURL(blob);
+            if (transcriptViewFileId !== fileId) {
+                URL.revokeObjectURL(objectUrl);
+                return;
+            }
+            transcriptViewAudioObjectUrl = objectUrl;
+            audioEl.src = objectUrl;
+            console.log('Audio loaded via authenticated fetch');
+        } catch (err) {
+            if (transcriptViewFileId !== fileId) return;
+            console.error('Audio fetch error:', err);
+            alert('Ошибка загрузки аудио: ' + (err.message || 'неизвестная ошибка') + '\n\nПроверьте, что вы авторизованы и аудиофайл доступен.');
+        }
+    })();
     
     // Инициализируем плеер
     initAudioPlayer();
@@ -1920,6 +1943,14 @@ window.closeTranscriptViewModal = function() {
         if (audioPlayer) {
             audioPlayer.pause();
             audioPlayer.currentTime = 0;
+            audioPlayer.removeAttribute('src');
+            audioPlayer.load();
+        }
+        
+        // Отзываем object URL аудио (загруженного через fetch с авторизацией)
+        if (transcriptViewAudioObjectUrl) {
+            URL.revokeObjectURL(transcriptViewAudioObjectUrl);
+            transcriptViewAudioObjectUrl = null;
         }
         
         // Сбрасываем состояние
