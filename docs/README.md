@@ -22,6 +22,8 @@ Read [AGENTS](../AGENTS.md), [Universal Onboarding](SPECIFICATIONS/PROJECT-ONBOA
 | [13-decisions](13-decisions/README.md) | Approved decisions and rationale | Add substantive documents when scoped and supported by evidence. |
 
 ## Permanent governance
+- [Continuity handoff](PROJECT-CONTINUITY-HANDOFF.md): recovery and next authorized action.
+- [Governance manual](SPECIFICATIONS/PROJECT-WORKFLOW-AND-GOVERNANCE.md): authority and continuity.
 - [Specifications](SPECIFICATIONS/README.md): object contracts, four layers and optional backend contract.
 - [Object Registry](SPECIFICATIONS/OBJECT-REGISTRY.md): stable identity, not readiness.
 - [Bugs](SPECIFICATIONS/Bugs/README.md): mirrored object defect records.
