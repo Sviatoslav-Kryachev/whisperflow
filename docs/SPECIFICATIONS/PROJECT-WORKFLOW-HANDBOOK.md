@@ -23,7 +23,51 @@ One record per object in its root README; non-object work uses initiative phase 
 Object ID → requirement → scenario/UI state → contract → implementation → test ID → execution evidence. Verify relevant consumers and access boundaries. At each stage read upstream evidence, perform authorized work, record findings, request only necessary decisions, update canonical owner and report next gate. For existing UI, classify prototype/approved/implemented/verified independently; never infer backend readiness from appearance. For low-risk fixes account for all stages using existing evidence or justified N/A.
 
 ## 4. Safety and acceptance
-Use synthetic audio unless real-data access is explicitly approved. Protect recordings, transcripts, credentials, deletion, retention, migrations and billing. No code, tests with effects, deployment or merge without applicable authorization. No destructive Git commands or embedded VS Code browsers. Review handoff includes exact PR/base/HEAD, scope, acceptance, evidence, questions and restrictions. Findings are blocking or nonblocking with rationale; PO approves deferrals. PASS ends checking; merge/deploy remain separate gates.
+Use synthetic audio unless real-data access is explicitly approved. Protect recordings, transcripts, credentials, deletion, retention, migrations and billing. No code, tests with effects, deployment or merge without applicable authorization. No destructive Git commands. Review handoff includes exact PR/base/HEAD, scope, acceptance, evidence, questions and restrictions. Findings are blocking or nonblocking with rationale; PO approves deferrals. PASS ends checking; merge/deploy remain separate gates.
 
 ## 5. Recovery
 Read onboarding, resolve object/initiative and actual Git state, inspect lifecycle evidence and active TASK/RESULT. Report stage/status, evidence, last PO decision, blockers, PR, registry sync state and one next permitted action. If no durable pointer exists, ask one disambiguation question. Never reconstruct approval from chat memory alone.
+
+## 6. Operational stage SOP
+
+Every stage begins by reading its upstream approved evidence and checking revision, scope and authorization. The coordinator records inputs, actions, outputs, evidence, exit decision and next gate in the canonical lifecycle record. A stage may reuse existing evidence only if its applicability and revision are established.
+
+### 01 — Current-state audit
+Input: scoped object or deliverable and pinned baseline. Inventory existing specifications, code, consumers, tests, defects, dependencies and prior decisions. Compare intended behavior with implementation; distinguish static inspection from runtime observation. Record reusable assets, missing behavior, contradictions and risks in a gap matrix. Exit: evidence-backed baseline and unresolved gaps identified; no implementation authorization implied.
+
+### 02 — Business analysis and discovery
+Input: audit and PO intent. Define actors, outcomes, normal, alternate and negative scenarios, business rules, permissions, constraints, ownership and measurable acceptance. For architecture-heavy or uncertain decisions prepare one identical context-complete prompt for independent advisers (Gemini and DeepSeek where available); compare findings and alternatives, record limitations, synthesize a recommendation. External advice is not authority. Exit: PO decisions and explicit non-goals recorded, unresolved assumptions assigned.
+
+### 03 — Requirements validation
+Input: proposed requirements and discovery decisions. Assign stable requirement IDs. Check consistency, feasibility, testability, edge cases, privacy, authorization, error handling and consumer impacts. Review material/high-risk requirements independently. Record conflicts and their disposition. Exit: PO-approved testable requirements with no unresolved blocking contradiction.
+
+### 04 — Solution and contract design
+Input: validated requirements. Define identities, data ownership, states/transitions, API inputs and outputs, permission checks, consent, lifecycle, history, failure/retry/idempotency and transaction boundaries. Inventory affected consumers and compatibility in an impact matrix. Consider alternatives and migration/rollback needs; do not execute migrations. Exit: reviewed technical contracts, traceability and PO approval of consequential choices.
+
+### 05 — UX/UI evaluation and design
+Input: approved requirements and design. Inspect existing UI and shared components before redesign. Record gap disposition, interaction states including loading/empty/error/restricted, keyboard and accessibility, responsive behavior and localization. Link approved visual references; generated mockups are proposals until explicitly accepted. Non-UI work may mark this stage N/A with rationale. Exit: PO acceptance of applicable UI and remaining gaps.
+
+### 06 — Implementation readiness
+Input: accepted applicable design layers. Verify object README, product/UI/technical/test specifications and optional backend contract, stable requirement/test/selector IDs, RTM, role/state/negative coverage, mirrored Bugs workspace, registry synchronization or Sync Pending, dependencies, environment and safety. Prepare scoped TASK and agent prompt with acceptance criteria and rollback boundaries. Exit: readiness evidence and explicit execution GO; approval of requirements alone is insufficient.
+
+### 07 — Implementation and integration
+Input: authorized TASK and verified branch baseline. Isolate worktree/runtime, implement coherent slices, protect existing consumers, access boundaries and data. Use synthetic fixtures; do not add unapproved dependencies, external processing or infrastructure. Record actual changed files, commands, results, deviations and limitations in RESULT and PR. Exit: implementation evidence ready for verification, not automatic acceptance.
+
+### 08 — Verification and PO acceptance
+Input: actual RESULT, pinned diff and approved acceptance criteria. Verify requirement-to-test traceability, applicable integration, permission, negative, regression, accessibility and visual evidence. Distinguish PASS, FAIL, BLOCKED and NOT RUN. Independent review is required for material risk, architecture/security changes or when mandated by TASK/PO. Resolve blocking findings and obtain explicit PO acceptance. Exit: accepted evidence; merge and deployment still separate permissions.
+
+### 09 — Closure and maintenance
+Input: accepted result and any separately authorized publication evidence. Synchronize canonical specs, object/bug/readiness registers, RTM, decisions, initiative phase table and RESULT. Record exact accepted, merged, deployed and operational states separately. Assign deferred work to an owner with next action. Exit: durable evidence and next gate; no silent closure of unresolved blockers.
+
+## 7. Transition and invalidation
+Use the lifecycle statuses defined above. Move Not Started → In Progress → In Review → Approved only with applicable evidence and authority. Changes Required returns to the affected stage; Blocked identifies dependency and owner. N/A requires documented applicability rationale. A new material decision, changed contract, baseline drift or failed regression invalidates only dependent evidence; record why, affected stages, revalidation scope and preserved approvals. Do not reopen unrelated accepted work. A low-risk fix may reuse stages with explicit evidence or justified N/A, never silently skip them.
+
+## 8. Independent review procedure
+The coordinator prepares a read-only review order with exact repository, PR, base and HEAD, scope, approved requirements, prior findings, evidence and prohibited actions. Reviewer must be independent of execution and verify source material rather than trust executor summaries. Inspect changed files and necessary dependencies; record inaccessible evidence and untested behavior. Do not edit files, post comments, run effectful tests or merge in STRICT READ-ONLY.
+
+Each finding has stable REVIEW-### ID, severity (CRITICAL security/integrity threat; HIGH acceptance blocker; MEDIUM material deficiency; LOW local issue), affected path/section, observed evidence, violated requirement, consequence, required remediation and verification criterion. CRITICAL/HIGH block acceptance; other deferrals require explicit PO disposition. Verdict: PASS, PASS WITH REMARKS (no unresolved blockers, limitations explicit), CHANGES REQUIRED, or BLOCKED when evidence prevents decision.
+
+Executor records remediation by finding ID, changed paths and new HEAD. Targeted re-review pins previous and new revisions, checks actual remediation diff, affected dependencies and regressions, and classifies each finding Closed, Partial, Open or Not Verified. New findings receive new IDs. Reuse valid previous evidence; do not repeat unrelated checks. PASS ends the required review cycle unless new material evidence invalidates it. PO acceptance, merge and deployment remain separate gates.
+
+## 9. Recovery and lifecycle evidence template
+Use [handoff](../PROJECT-CONTINUITY-HANDOFF.md) after chat or agent changes. Record object/deliverable ID, stage, status, input revision, evidence links, reviewer, PO decision/date, blockers, deferrals/owner, affected downstream stages and single next permitted action. The object README owns the lifecycle summary; non-object initiatives use their phase table. Do not duplicate mutable state in this handbook.
