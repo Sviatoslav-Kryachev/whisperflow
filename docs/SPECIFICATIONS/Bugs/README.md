@@ -35,3 +35,6 @@ Maintain the newest-first linked triage table below; individual bug README owns 
 |---|---|---|---|---|---|---|---|
  
 No registered bugs asserted by this foundation. See [bug report template](BUG-REPORT-TEMPLATE.md).
+
+## Object mirror registration
+In the same authorized task as object registration and canonical specification creation, create the matching Bugs/<module>/<Main|Modals|Drawers|Flows>/<OBJECT-ID>-<Name>/README.md even with zero defects. Include Object ID, canonical spec link and defect index; link back from the object README and verify both paths. Maintain links on rename or move, retain history and avoid duplicate mirrors.
