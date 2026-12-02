@@ -1,0 +1,3 @@
+# Reporting and evidence
+
+Record immutable run ID, exact commit SHA, environment, runner/dependency versions, scope, mapped TC IDs, command, timestamp, actual outcome and artifact references. Distinguish PASS, FAIL, BLOCKED, SKIPPED and NOT RUN. Report counts and exclusions with denominators; do not infer runtime success from static checks or case review. Redact personal data, tokens and paths before publication. Link evidence from RESULT and readiness projection rather than duplicate it. Stale evidence requires affected-scope revalidation. Independent reviewer verifies source artifacts; PO acceptance is separate.

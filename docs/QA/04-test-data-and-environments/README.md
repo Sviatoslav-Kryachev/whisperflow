@@ -1,0 +1,3 @@
+# Test data and environments
+
+Use synthetic audio, transcripts, users and deterministic fixtures. Do not copy tracked personal storage or production databases. Require explicit environment identity, isolated database/storage, approved temporary ports and fail-closed guards before any mutation. No fallback to a persistent personal service. Verify resource budget, disk and dependency availability; bound transcription duration and concurrency. External calls and paid resources require separate GO. Clean up only owned disposable fixtures; retain redacted evidence under approved retention rules. Report unavailable environments as BLOCKED, not PASS.
