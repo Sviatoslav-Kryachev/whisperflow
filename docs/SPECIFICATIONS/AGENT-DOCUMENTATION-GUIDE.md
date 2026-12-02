@@ -19,3 +19,15 @@ Follow [object structure](README.md) and [registry](OBJECT-REGISTRY.md). Create 
 
 ## Quality and maintenance
 Use [QA](../QA/README.md) for case creation and evidence; [Bugs](Bugs/README.md) for confirmed defects; [initiative workflow](../INITIATIVES/INITIATIVE-WORKFLOW.md) for TASK and RESULT. A registry is an index, not a second specification. If an external register is unavailable, record Sync Pending rather than inventing a successful update. Never include personal audio, transcripts, credentials or donor private history in documentation. Retain historical operational notes until authorized reconciliation; mark them unverified.
+
+## Documentation investigation and change control
+Read actual normative contents on main and relevant pending PR, not only filenames. Identify owner, approved status, implementation evidence, dependencies and unresolved questions. Record conflicts before proposing changes. Use distinct Proposed, Approved, Implemented, Verified, Deferred, Open and Superseded/Deprecated states. Preserve historical reports and decisions; do not rewrite past outcomes.
+
+## Visual and integration documentation
+Distinguish concept, candidate mockup, approved mockup, implementation and historical reference. A generated image is neither approval nor functioning software. Preserve approved actions, field order, semantics and states; changes require explicit decision. Inventory actual shared UI and consumers before new requirements. For material cross-domain work record owner, stable identity, dependencies, access, lifecycle propagation and tests; verify multiple routes to the same fact where relevant.
+
+## Registries, evidence and durable data
+Synchronize affected object, defect, case and readiness records with canonical specs; do not renumber or overwrite historical evidence. Mark inaccessible projections Sync Pending. Distinguish unit/API/integration/browser/security/recovery evidence and exact revision/environment. Personal data remains excluded absent explicit gate; actual storage and isolation require observed evidence. No new environment topology is assumed.
+
+## Maintenance
+Promote approved initiative requirements into existing normative owners, linking rather than duplicating. Amend permanent policies through reviewed changes with PO approval. Match investigation depth to scope; a complete audit requires comprehensive inspection. Report commands actually run, failures and limitations; close only after applicable gates.
