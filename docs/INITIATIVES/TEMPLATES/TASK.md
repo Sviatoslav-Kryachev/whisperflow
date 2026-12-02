@@ -1,0 +1,2 @@
+# TASK template
+Record initiative, phase, version, date, owner, baseline SHA and source links. Define objective, scope, exclusions, confirmed decisions, unknowns, prerequisites, environment, authorized and forbidden operations. List ordered work, deliverables, measurable acceptance, evidence and rollback. Record PO approval and execution GO separately. Revalidate upstream assumptions before execution.
