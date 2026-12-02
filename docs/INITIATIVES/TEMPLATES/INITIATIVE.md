@@ -1,2 +1,27 @@
-# Initiative template
-ID, title, area, workflow status, PO approval, priority, updated date. Describe intent, boundaries, dependencies, risks, decisions and canonical owners. Local roadmap table: phase ID | scope | status | approval | evidence | next action. Link real briefs, tasks and results only. Record next gate.
+# <INIT-ID> — <Title>
+
+Status: Captured
+PO approval: Not requested
+Priority: pending PO decision
+Owner:
+Updated:
+
+## Original intent and sources
+## Problem, outcomes and scope
+## Non-goals and constraints
+## Baseline and dependencies
+## Decisions and acceptance criteria
+
+## Phase roadmap
+| Phase | Scope | Status | PO approval | Deliverable/evidence | Next action |
+|---|---|---|---|---|---|
+
+## Risks and open questions
+## Review findings and disposition
+## Closure and publication state
+Accepted:
+Merged:
+Deployed:
+Operational:
+
+## Next permitted action
