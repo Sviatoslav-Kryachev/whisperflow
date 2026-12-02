@@ -16,3 +16,12 @@ Search existing canonical owners before creating documents. Follow [documentatio
 
 ## Reporting and gates
 Report exact revision, changed files, actual commands and results, tests NOT RUN, deviations, blockers, review findings, canonical synchronization and next permitted action. Never claim a test passed without execution evidence. Coordinator verifies reports independently and updates the initiative register. Acceptance, merge, deployment and operational readiness are separate states. Stop at the next unauthorized gate. Do not add agent attribution to commits.
+
+## Acceptance-driven delivery
+Use approved criteria and mandatory safety gates as the finite definition of done. Reuse valid evidence at unchanged scope and revision; rerun only for concrete impact, stale evidence, failure or unmet gate. Choose the smallest sufficient verification. Record nonblocking improvements separately; do not extend accepted scope or repeatedly request existing authorization. When criteria are satisfied, close the review and proceed only to the next authorized action. Never waive security, data isolation, recovery or explicit permissions.
+
+## Workspace safety
+Before heavy work verify approved workspace, temporary/cache locations and sufficient free space; report actual measurements when available. Do not alter global settings or use unapproved persistent storage. Never delete or move existing user files, reset hard, clean, force push or remove worktrees without separate authorization. If a tool cannot respect isolation, stop the affected operation. Exact local paths and disk thresholds require target-specific approval, not donor values.
+
+## Registered object completeness
+Create the canonical object specification, matching Bugs object README (including zero defects), and registry entry together in the same authorized task. Register confirmed defects only on PO instruction; synchronize indexes and record pending synchronization.
