@@ -27,3 +27,11 @@ Reported date / baseline revision:
 ## Reopen history
 ```
 No defects are invented by the foundation. Existing observations require separate confirmation.
+
+## Registration index and evidence
+Maintain the newest-first linked triage table below; individual bug README owns detailed evidence. Insert new rows immediately under headers. Registration requires explicit PO instruction to register a defect, not merely discussion or screenshots; fixing needs separate GO. Check all existing IDs including legacy paths and closed/duplicate records; never reuse numbers. A recurrence reopens the original ID with dated evidence. Preserve legacy paths; do not migrate them solely for naming compliance. Missing test/spec linkage is Pending linkage/validation, not a fabricated ID. Synchronize any authorized external projection or mark Sync Pending with exact owner/action. Choose fix order by impact, priority, reproducibility, dependencies and readiness, not registration date. Exhaustive QA is not a prerequisite for registration.
+
+| Bug ID / report | Object ID | Summary | Severity | Priority | Status | Test Case | Next step |
+|---|---|---|---|---|---|---|---|
+ 
+No registered bugs asserted by this foundation. See [bug report template](BUG-REPORT-TEMPLATE.md).
