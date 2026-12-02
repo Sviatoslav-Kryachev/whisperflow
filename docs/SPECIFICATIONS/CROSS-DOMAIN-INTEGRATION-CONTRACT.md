@@ -21,3 +21,6 @@ Audit whether uploaded audio, transcription jobs, transcript revisions and expor
 
 ## Release and escalation
 Requirements gate: ownership and relationships explicit. Design gate: impact and authorization reviewed. Implementation gate: approved contract and GO. Verification gate: relevant end-to-end cases and no unintended writes or disclosure. Acceptance gate: current evidence and PO decision. Cite exact conflicting source and propose owner-first correction when a gap is found; block only affected claims. This contract does not override approved object behavior or separate permissions; resolve conflicts through PO change control.
+
+## Mandatory impact evidence
+For each material dependency record source, owner, consumer, lifecycle trigger, ACL/privacy boundary, propagation, failure/retry behavior and requirement/test IDs or explicit pending references. Check indirect disclosure through search, export, cache, background jobs and errors where applicable. Require an end-to-end scenario per material dependency and applicable negative authorization checks before integration acceptance.
