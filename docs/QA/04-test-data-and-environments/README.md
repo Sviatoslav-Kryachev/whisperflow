@@ -1,2 +1,3 @@
 # Test data and environments
-Use synthetic audio and isolated storage/database. Verify environment identity, credentials, resource limits and cleanup plan before tests. Never use private recordings, production data or paid resources without explicit authorization. Do not delete existing files.
+
+Use synthetic audio, transcripts, users and deterministic fixtures. Do not copy tracked personal storage or production databases. Require explicit environment identity, isolated database/storage, approved temporary ports and fail-closed guards before any mutation. No fallback to a persistent personal service. Verify resource budget, disk and dependency availability; bound transcription duration and concurrency. External calls and paid resources require separate GO. Clean up only owned disposable fixtures; retain redacted evidence under approved retention rules. Report unavailable environments as BLOCKED, not PASS.
