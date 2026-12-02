@@ -1,0 +1,2 @@
+# Architecture governance
+One canonical owner per fact and stable object ID. Reuse shared components and contracts; assess impact on upload, transcription, storage, playback, export and authorization before changes. These are candidate domains, not approved implementation scope. Document decisions and dependencies; no speculative infrastructure, duplicate storage owners or destructive migrations. Verify actual code before declaring architecture current.
