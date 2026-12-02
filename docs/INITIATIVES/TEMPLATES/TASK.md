@@ -1,2 +1,22 @@
-# TASK template
-Record initiative, phase, version, date, owner, baseline SHA and source links. Define objective, scope, exclusions, confirmed decisions, unknowns, prerequisites, environment, authorized and forbidden operations. List ordered work, deliverables, measurable acceptance, evidence and rollback. Record PO approval and execution GO separately. Revalidate upstream assumptions before execution.
+# <INIT-ID> / <P##> — TASK
+
+Status: Draft
+Baseline SHA / branch:
+PO decision and execution GO:
+Executor / reviewer:
+
+## Inputs and verified prerequisites
+## Objective and exact scope
+## Explicit exclusions and prohibited actions
+## Ordered work
+1. <Action>
+
+## Safety, environment and rollback boundaries
+## Acceptance and evidence
+| Criterion | Verification method | Required artifact |
+|---|---|---|
+
+## Independent review requirements
+## Canonical synchronization
+## Stop conditions and next permitted action
+No merge, deployment, migration or paid resource authorization is implied.
