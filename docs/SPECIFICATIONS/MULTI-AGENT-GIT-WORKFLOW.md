@@ -1,0 +1,2 @@
+# Multi-agent Git workflow
+Verify main, branch, dirty state, worktrees, ports and concurrent agents before edits. Separate scoped branch per task; preserve unrelated changes. No reset, clean, force push or deletion. Commit and PR only within explicit authorization; review exact HEAD and diff. Revalidate changed evidence after remediation. Merge and deployment require separate PO GO. Report branch, base, HEAD, changed files, checks and limitations.
