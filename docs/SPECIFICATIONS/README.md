@@ -38,3 +38,6 @@ Baseline revision:
 
 ## Completeness gate
 Use [Handbook](PROJECT-WORKFLOW-HANDBOOK.md) for stage exits. Each requirement has stable <OBJECT-ID>-REQ-### and maps to scenarios, contract and <OBJECT-ID>-TC-### cases. Evidence records exact revision. Record approved versus implemented versus verified separately. Check consumer impacts, mirrored Bugs workspace, registry synchronization and applicable QA coverage before execution GO. Update approved contracts only through [documentation governance](AGENT-DOCUMENTATION-GUIDE.md).
+
+## Automation selector contract
+Object ID, Test Case ID and automation selector are distinct. Define selectors before implementation in the object's 04-test-spec and reference them from 02-ui-interaction-spec. Use semantic roles/names when stable; use data-testid with namespace <OBJECT-ID>.<semantic-name> for roots, critical actions, fields, dynamic states and ambiguous controls. Never derive selectors from translated text, CSS, DOM position, database/mock IDs or random names. Do not instrument every element. Test Case IDs survive implementation changes; renaming published selectors requires controlled specification and affected test updates. This is a proposed documentation convention, not a claim that current code implements it.
