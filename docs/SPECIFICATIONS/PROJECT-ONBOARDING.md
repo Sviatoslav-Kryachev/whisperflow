@@ -31,3 +31,9 @@ If several initiatives are active, select only the one named by the current inst
 | Next action | Single permitted action and stop boundary |
 
 Complete recovery before execution. If current authorization is sufficient, proceed within it; otherwise stop at the missing gate. Do not ask the PO to repeat information already documented.
+
+## Mandatory object-task diagnostic
+Before investigating, redesigning, implementing or reviewing an object or non-object deliverable, apply the nine-stage Handbook lifecycle. Recover canonical identity, current stage and evidence, approved requirements, dependencies, bugs and applicable readiness projection. Compare actual relevant implementation with approved behavior; an existing UI does not establish backend readiness. Distinguish stage approval, initiative status, execution GO, QA result and Sync Pending. If no durable active target exists, present candidates and ask one disambiguating question. Do not backfill approval merely because onboarding exists.
+
+## Coordinator and executor handoff
+Coordinator manages dependencies, decision gates and progress; executor owns already-authorized work continuity; independent reviewer is not the author. Explicitly identify required independent review with PR, SHA and review questions, or required PO decision with recommended option. Report local branch/worktree/runtime as unverified when only GitHub is accessible; remote main is not proof of local checkout. Use the acceptance-driven stop rule in AGENTS and report current/accepted/upcoming stages automatically.
