@@ -18,3 +18,6 @@ A. Freeze a source packet with full relevant requirements, exact anchors, SHA, s
 B. Independent agents receive identical frozen inputs without each other's answers; preserve separate proposals, coverage, assumptions and provenance.
 C. Integrator compares requirement → agent scenarios → duplicate/conflict/gap → decision; adds missing cases, rejects invented capabilities, marks unresolved requirements Blocked. Merge overlapping assertions without losing distinct outcomes. A separate reviewer checks synthesized cases; integrator cannot self-certify independence. Allocate canonical IDs only after approval; PO accepts final case set.
 D. Publish approved cases in 04-test-spec, synchronize registry, establish requirement-to-case-to-check mapping and case-quality verdict. Only then authorize object automation and actual execution. Framework self-tests may precede case approval only under separate GO with synthetic isolation; they prove no object coverage.
+
+## Infrastructure versus object automation
+With separate PO GO and isolation gates, framework infrastructure and synthetic framework self-tests may precede object case readiness. They do not establish product coverage or readiness. Object behavior automation requires approved canonical cases and independent case review before implementation and execution authorization.
