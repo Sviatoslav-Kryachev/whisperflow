@@ -11,3 +11,10 @@ Allocate unique <OBJECT-ID>-TC-### only on registration; preserve existing IDs. 
 
 ## Acceptance and change
 Use [independent case review](INDEPENDENT-CASE-REVIEW-PROCEDURE.md). Resolve findings before approval; register approved cases in the object's 04-test-spec, link requirements and update readiness. A reviewed case is not an executed test. Changes to requirements invalidate affected cases and automation evidence; preserve historical IDs and results. Do not execute tests without applicable GO.
+
+## Independent proposal and publication sequence
+A specific object-ready PO request triggers the exercise. Verify all applicable spec layers and actual frontend/backend state, dependencies, known bugs, roles, selectors, fixtures and isolation. Missing backend blocks integration claims, not explicitly scoped mock-only cases. No bulk case generation for metrics.
+A. Freeze a source packet with full relevant requirements, exact anchors, SHA, source manifest, observed implementation status, existing cases and deficits, gaps/questions and neutral assignment. Outbound sharing requires approved sanitized content. Packet is temporary review input, not a normative owner.
+B. Independent agents receive identical frozen inputs without each other's answers; preserve separate proposals, coverage, assumptions and provenance.
+C. Integrator compares requirement → agent scenarios → duplicate/conflict/gap → decision; adds missing cases, rejects invented capabilities, marks unresolved requirements Blocked. Merge overlapping assertions without losing distinct outcomes. A separate reviewer checks synthesized cases; integrator cannot self-certify independence. Allocate canonical IDs only after approval; PO accepts final case set.
+D. Publish approved cases in 04-test-spec, synchronize registry, establish requirement-to-case-to-check mapping and case-quality verdict. Only then authorize object automation and actual execution. Framework self-tests may precede case approval only under separate GO with synthetic isolation; they prove no object coverage.
