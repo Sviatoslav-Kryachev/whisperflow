@@ -15,8 +15,8 @@ Reference: Life Control organizational method, pinned b7fe9b77392f6f7df19472e70f
 | P06 | Independent review and PO acceptance | In Progress | Review authorized | V1 CHANGES REQUIRED at 2238836f4e9e55d7c346ade9bbea8a8277dc4842 | Complete remediation then targeted re-review |
 
 ## Remediation
-V1 reported 22 findings (16 HIGH, 6 MEDIUM). R01: 001,002,007,021,022; R02: 003–006,017,018,020; R03: 008–014; R04: 015,016,019. Main corrections written for 007 and R02–R04; no independent closure claimed. Remaining audit, architecture, link and confidentiality checks are pending. Phase briefs beyond P01 and execution evidence need reconciliation with the new workflow; do not backdate approvals.
+V1 reported 22 findings (16 HIGH, 6 MEDIUM). R01: 001,002,007,021,022; R02: 003–006,017,018,020; R03: 008–014; R04: 015,016,019. Main corrections written for 007 and R02–R04; no independent closure claimed. All six phase briefs exist and eleven substantive blocks have been expanded. [Remediation matrix](P06-INDEPENDENT-REVIEW/REMEDIATION-MATRIX.md) records remaining limitations. Technical diff checks passed at ac9adb7; independent equivalence, semantic confidentiality and anchor verification remain open. Reconstructed briefs do not backdate approval.
 
 ## Publication
 Accepted: no. Merged: no. Deployed: not applicable. Operational: not assessed.
-Next permitted action: complete R01 and verify the full documentation diff before independent re-review.
+Next permitted action: independent read-only V2 review of the final pinned PR revision; remediate any remaining blockers before PO acceptance.
