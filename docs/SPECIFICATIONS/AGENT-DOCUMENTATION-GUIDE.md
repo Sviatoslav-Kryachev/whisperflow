@@ -31,3 +31,6 @@ Synchronize affected object, defect, case and readiness records with canonical s
 
 ## Maintenance
 Promote approved initiative requirements into existing normative owners, linking rather than duplicating. Amend permanent policies through reviewed changes with PO approval. Match investigation depth to scope; a complete audit requires comprehensive inspection. Report commands actually run, failures and limitations; close only after applicable gates.
+
+## Precedence and PO communication
+Approved object behavior governs its scope; approved security and architecture constraints remain mandatory. Git procedure belongs to Git Workflow. If approved sources conflict, stop affected work and obtain PO resolution; do not silently override either. Communicate decisions, risks, alternatives and next GO in Russian unless PO requests otherwise; preserve canonical document language and exact technical identifiers.
