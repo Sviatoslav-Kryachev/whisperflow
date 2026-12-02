@@ -71,3 +71,29 @@ Executor records remediation by finding ID, changed paths and new HEAD. Targeted
 
 ## 9. Recovery and lifecycle evidence template
 Use [handoff](../PROJECT-CONTINUITY-HANDOFF.md) after chat or agent changes. Record object/deliverable ID, stage, status, input revision, evidence links, reviewer, PO decision/date, blockers, deferrals/owner, affected downstream stages and single next permitted action. The object README owns the lifecycle summary; non-object initiatives use their phase table. Do not duplicate mutable state in this handbook.
+
+## 10. Mandatory lifecycle execution checklist
+Run RESOLVE → BASELINE → CHECK → EVIDENCE → REVIEW → DECISION → RECORD → NEXT. Resolve the actual registry entry and owner; never invent an ID or fallback lifecycle owner. Missing canonical entrypoint is an explicit blocker to recording approval. Compare current main, task branch and relevant evidence. Use the existing object root README or initiative phase table; architecture-owned work outside initiatives requires an explicitly identified owner. Sync Pending is a synchronization flag, not a lifecycle status.
+
+| Stage | Required checklist before exit |
+|---|---|
+| 01 | Confirm owner, parent, scope, revision; inspect layers, code, tests, bugs, decisions, dependencies; classify gaps and unknowns. |
+| 02 | Define actors, permissions, alternate/negative flows, non-goals, ownership, measurable acceptance; collect both independent advisory responses when required and available; record decisions. |
+| 03 | Check contradictions, privacy, accessibility, applicable locales, history and denial; map requirements to scenarios and test IDs; disposition independent findings and deferrals. |
+| 04 | Review identities, access, contracts, lifecycle, transaction/retry, migration and compatibility; map consumer impacts; record consequential design approval. |
+| 05 | Audit existing UI against stages 02–04; verify every approved field/action/state has a source and renderer or explicit blocker; review reuse, responsive and accessibility; accept versioned visual reference. |
+| 06 | Synchronize canonical layers, Bugs mirror, RTM, stable selectors, role/negative coverage, environment, dependencies and TASK; record readiness and separate GO. |
+| 07 | Confirm isolated work and protected-operation permissions; implement scoped contract; capture actual checks, revision and deviations. |
+| 08 | Verify fields, states, permissions, integration, regression and visual behavior; independent review when required; record verdict and PO acceptance. |
+| 09 | Reconcile owners, registries, evidence and publication state; assign deferred work and durable next action. |
+
+Each applicable item needs current evidence, justified N/A or explicitly accepted nonblocking deferral. No checklist is proof merely because it exists.
+
+## 11. Dependency and domain gates
+Schedule owner-first dependencies; Main and child Modal/Drawer/Flow may need joint contract design before either implementation. Do not require parent release before child analysis. Record changed requirement → contract/state → consumer IDs → stages to revalidate → owner → evidence. Design/backend-ready means participating scoped objects meet Stage 06 and shared contracts plus explicit GO; domain completion additionally requires applicable stages 07–09 and integration/negative evidence. A critical blocked child prevents whole-domain completion. Scoped acceptance must name exclusions. Overall readiness is not an average of stage statuses. Unmeasured metrics remain Not Measured; missing assessment is not PASS.
+
+## 12. Research, mockups and visual verification
+Research prompts include context, baseline, requirements, constraints, alternatives, questions and requested evidence; compare independent responses before recommending consequential choices. Record unavailable research rather than inventing responses. Stages 02–04 establish reviewable business/design decisions before mockup approval; Stage 06 checks final synchronized layers after design. Version candidate and approved visual references separately, preserve historical versions and require explicit PO visual approval. Inspect actual UI against approved fields, actions, states, layout and interaction, not screenshots alone. Use stable semantic automation selectors independent of translated text or transient styling; define selector conventions before adoption. Demo fixtures must be synthetic and isolated. Visual acceptance records actual environment, viewport, applicable states and differences; do not claim unrun browser checks. No target-specific design system or automation framework is implied.
+
+## 13. Implementation handoff and rollout
+A phase-local prompt links canonical requirements, approved references, exact baseline, scope/non-goals, reuse, safety, acceptance, checks and report format. Publish prompt in approved phase AGENT-PROMPTS; chat uses short permalink. Prompt publication is not GO. Existing UI diagnostic asks what business requires, canonical facts/access, missing contracts/states, remediation before integration and remaining decisions. Cold-start recovery uses actual repository evidence, not frozen handoff. Publishing governance does not assess existing objects, create registry rows, authorize a pilot or execute tests.
