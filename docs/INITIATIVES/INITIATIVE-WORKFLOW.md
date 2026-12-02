@@ -18,3 +18,6 @@ A phase completes only when approved TASK and execution GO are recorded, actual 
 
 ## Recovery and reporting
 Use [handoff](../PROJECT-CONTINUITY-HANDOFF.md). Coordinator reports initiative/phase, exact branch and HEAD, last decision, completed and remaining work, findings, evidence, limitations and next permitted action. Update direction registry and initiative phase table consistently. Dropped/superseded initiatives retain history and disposition of open work. Use [templates](TEMPLATES/INITIATIVE.md) and [Handbook](../SPECIFICATIONS/PROJECT-WORKFLOW-HANDBOOK.md).
+
+## Mandatory coordinator progress map
+On takeover and material transitions report the current initiative, phase, exact revision, last accepted stage, upcoming stages, blockers and next permitted action without waiting for a reminder. Show completed/total counts with explicit denominator and distinguish executor work, verification, independent acceptance and publication. Do not count written corrections as closed findings. Reuse valid evidence and continue already-authorized work without repeated permission requests. Stop only at an actual gate, concrete blocker or completed acceptance; record optional follow-ups separately.
