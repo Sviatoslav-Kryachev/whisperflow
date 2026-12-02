@@ -19,3 +19,12 @@ The [Git workflow](MULTI-AGENT-GIT-WORKFLOW.md) owns branch isolation and publis
 
 ## Maintenance
 This manual owns continuity principles, not duplicated stage tables or product requirements. Update its links when canonical owners change. Never copy donor infrastructure, historical initiatives, personal records or credentials. A new chat must recover current facts through the handoff rather than append a second competing status ledger.
+
+## Design continuity and disagreements
+Preserve approved architecture, visual references and decision provenance. Distinguish current authoritative requirements from historical snapshots. When sources disagree, identify exact owner, revision, competing statements and affected consumers; recommend a scoped resolution to PO, never silently rewrite an approved contract. Product, UI, technical and test layers remain separate authorities for their respective responsibilities. The Handbook owns lifecycle procedure; Architecture Governance owns reuse; Git Workflow owns isolation and publication.
+
+## Research and visual acceptance
+For consequential uncertainty use the Handbook research protocol; preserve independent findings, synthesis and PO decision. Design candidate mockups only after applicable business and architecture decisions; approved visuals require explicit acceptance and versioned reference. Preserve approved actions, semantics, field order and states. Verify implemented UI against reference and behavior with actual evidence; do not equate static image with implementation. Demo/start/filled states are considered where applicable using synthetic data, not a requirement to invent demo modules.
+
+## Durable continuity
+At takeover reconcile current published baseline, active task/PR, approved decisions, object/initiative evidence, dependencies and blockers. Historical current-state prose is not a live queue. Record next permitted action and separate GO; follow the continuity handoff. Use concise factual reports, concrete decision requests and proportionate checks. No donor domain model, design constants, environment or implementation tool is adopted by this manual.
