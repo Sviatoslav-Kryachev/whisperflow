@@ -1,2 +1,11 @@
 # Cross-domain integration contract
-For material changes identify canonical owner and stable ID, inbound dependencies, consumers, permissions, lifecycle propagation, failures, tests and documentation. Assess upload → storage → transcription → transcript → playback/export as candidate flows; verify actual code before asserting relationships. One canonical fact, no competing stores. Check multiple routes to the same fact when applicable. Document idempotency, deletion and access boundaries; unresolved blocking conflicts prevent execution. No new integrations authorized by this policy.
+
+## Impact assessment
+Before changing a shared interface, enumerate producers, consumers and owners using actual source references. Record the following matrix in the affected TASK/design:
+| Producer/owner | Consumer | Contract/revision | Proposed change | Compatibility and data impact | Required checks | Decision |
+|---|---|---|---|---|---|---|
+
+Define stable identifiers, payload/schema, authorization, ownership, state transitions, error and retry semantics, idempotency, history and retention. Derived views must not become competing sources of truth. No hidden cross-domain writes or cascading deletion without approved contract.
+
+## Change gate
+Classify compatible versus breaking changes; specify migration, rollback and consumer sequencing for breaking changes. PO approves consequential decisions. Update all affected specs, requirement mappings and regression cases. Unknown consumers block claims of complete compatibility. Verify actual integration evidence separately from static inspection; record limitations and next gate in RESULT.
